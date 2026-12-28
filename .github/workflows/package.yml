@@ -235,7 +235,8 @@ jobs:
           done
           ln -sf "$LLD_PREFIX/bin/lld-link" "$TOOLCHAIN_DIR/lld-link"
           echo "CLANG_BIN=$TOOLCHAIN_DIR/" >> "$GITHUB_ENV"
-                    # NativeMetal host check expects llvm_objcopy (underscore).
+          # NativeMetal host check expects llvm_objcopy (underscore).
+          mkdir -p "$HOME/.cargo/bin"
           ln -sf "$LLVM_PREFIX/bin/llvm-objcopy" "$HOME/.cargo/bin/llvm_objcopy"
           echo "NATIVE_METAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
           echo "UNIXNU_NATIVEMETAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
