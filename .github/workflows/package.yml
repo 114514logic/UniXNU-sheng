@@ -235,9 +235,11 @@ jobs:
           done
           ln -sf "$LLD_PREFIX/bin/lld-link" "$TOOLCHAIN_DIR/lld-link"
           echo "CLANG_BIN=$TOOLCHAIN_DIR/" >> "$GITHUB_ENV"
-          # NativeMetal host check expects llvm_objcopy (underscore).
+          # NativeMetal host check uses llvm-objcopy from PATH.
           mkdir -p "$HOME/.cargo/bin"
-          ln -sf "$LLVM_PREFIX/bin/llvm-objcopy" "$HOME/.cargo/bin/llvm_objcopy"
+          ln -sf "$LLVM_PREFIX/bin/llvm-objcopy" "$HOME/.cargo/bin/llvm-objcopy"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          command -v llvm-objcopy >/dev/null || { echo "missing host tool: llvm-objcopy"; exit 1; }
           echo "NATIVE_METAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
           echo "UNIXNU_NATIVEMETAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
 
