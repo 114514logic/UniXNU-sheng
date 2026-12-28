@@ -237,7 +237,7 @@ jobs:
           echo "CLANG_BIN=$TOOLCHAIN_DIR/" >> "$GITHUB_ENV"
           # NativeMetal host check uses llvm-objcopy from PATH.
           mkdir -p "$HOME/.cargo/bin"
-          ln -sf "$LLVM_PREFIX/bin/llvm-objcopy" "$HOME/.cargo/bin/llvm-objcopy"
+          ln -sf "$LLVM_PREFIX/bin/llvm-objcopy" "$HOME/.cargo/bin/llvm-objcopy"; mkdir -p /usr/local/opt; ln -sfn "$LLVM_PREFIX" /usr/local/opt/llvm; test -x /usr/local/opt/llvm/bin/llvm-objcopy || { echo "missing hard-coded host tool: /usr/local/opt/llvm/bin/llvm-objcopy"; exit 1; }
           export PATH="$HOME/.cargo/bin:$PATH"
           command -v llvm-objcopy >/dev/null || { echo "missing host tool: llvm-objcopy"; exit 1; }
           echo "NATIVE_METAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
