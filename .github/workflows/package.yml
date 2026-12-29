@@ -191,6 +191,31 @@ jobs:
           path: uefi-sheng
           submodules: false
 
+      - name: verify sheng unixnu root partition target
+        working-directory: device
+        run: |
+          python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
+
+          expected = (122070272, 257745663, 4096)
+          board = tomllib.loads(Path("board.toml").read_text(encoding="utf-8"))
+          userdata = board["userdata"]
+          actual = (userdata["first_lba"], userdata["last_lba"], userdata["lba_bytes"])
+          if actual != expected:
+              raise SystemExit(f"unexpected sheng unixnu geometry: {actual}, expected {expected}")
+
+          root = Path("drivers/ShengUfs/RootLayout.h")
+          source = root.read_text(encoding="utf-8")
+          old = 'static const char wanted[] = "userdata";'
+          new = 'static const char wanted[] = "unixnu";'
+          if source.count(old) != 1:
+              raise SystemExit(f"expected exactly one userdata GPT selector in {root}")
+          root.write_text(source.replace(old, new), encoding="utf-8")
+          if new not in root.read_text(encoding="utf-8"):
+              raise SystemExit("failed to set the UFS root GPT selector to unixnu")
+          print(f"Verified sheng root: GPT label unixnu, LBA {actual[0]}..{actual[1]}, sector bytes {actual[2]}")
+
       - name: select Xcode
         run: |
           XCODE_DEV=""
