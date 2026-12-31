@@ -63,11 +63,10 @@ concurrency:
 
 jobs:
   package:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 360
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
-      HOMEBREW_NO_INSTALL_UPGRADE: 1
     steps:
       - uses: actions/checkout@v4
         with:
@@ -215,6 +214,7 @@ jobs:
           if new not in root.read_text(encoding="utf-8"):
               raise SystemExit("failed to set the UFS root GPT selector to unixnu")
           print(f"Verified sheng root: GPT label unixnu, LBA {actual[0]}..{actual[1]}, sector bytes {actual[2]}")
+          PY
 
       - name: select Xcode
         run: |
@@ -235,18 +235,10 @@ jobs:
           DEVELOPER_DIR="$XCODE_DEV" xcrun --sdk iphoneos --show-sdk-version
 
       - name: tools
-        timeout-minutes: 75
         run: |
-          # Experimental Intel runner: do not rebuild the latest LLVM from source.
-          LLVM_PREFIX=$(brew --prefix llvm@20)
-          test -x "$LLVM_PREFIX/bin/clang" || { echo "Preinstalled LLVM 20 not found" >&2; exit 1; }
-          "$LLVM_PREFIX/bin/clang" --version
-          brew install --force-bottle lld@20
-          LLD_PREFIX=$(brew --prefix lld@20)
-          "$LLD_PREFIX/bin/lld-link" --version
-          brew install dtc mtools ninja bison pkgconf blacktop/tap/ipsw unifdef zstd openssl@3 glslang
-          command -v cmake >/dev/null || brew install cmake
-          command -v rustup >/dev/null || brew install rustup
+          brew install dtc llvm lld cmake mtools ninja bison pkgconf rustup blacktop/tap/ipsw unifdef zstd openssl@3 glslang
+          LLVM_PREFIX=$(brew --prefix llvm)
+          LLD_PREFIX=$(brew --prefix lld)
           BISON_PREFIX=$(brew --prefix bison)
           # Keep Homebrew llvm OFF PATH so Xcode clang compiles XNU/macOS cleanly.
           {
@@ -260,11 +252,6 @@ jobs:
           done
           ln -sf "$LLD_PREFIX/bin/lld-link" "$TOOLCHAIN_DIR/lld-link"
           echo "CLANG_BIN=$TOOLCHAIN_DIR/" >> "$GITHUB_ENV"
-          # NativeMetal host check uses llvm-objcopy from PATH.
-          mkdir -p "$HOME/.cargo/bin"
-          ln -sf "$LLVM_PREFIX/bin/llvm-objcopy" "$HOME/.cargo/bin/llvm-objcopy"; mkdir -p /usr/local/opt; ln -sfn "$LLVM_PREFIX" /usr/local/opt/llvm; test -x /usr/local/opt/llvm/bin/llvm-objcopy || { echo "missing hard-coded host tool: /usr/local/opt/llvm/bin/llvm-objcopy"; exit 1; }
-          export PATH="$HOME/.cargo/bin:$PATH"
-          command -v llvm-objcopy >/dev/null || { echo "missing host tool: llvm-objcopy"; exit 1; }
           echo "NATIVE_METAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
           echo "UNIXNU_NATIVEMETAL_DIR=$(pwd)/NativeMetal" >> "$GITHUB_ENV"
 
